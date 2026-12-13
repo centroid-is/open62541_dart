@@ -2765,6 +2765,26 @@ final class UA_CallbackValueSource extends ffi.Struct {
     ..ref.write = write;
 }
 
+enum UA_CertificateEku {
+  UA_CERTIFICATEEKU_NONE(0),
+  UA_CERTIFICATEEKU_SERVERAUTH(1),
+  UA_CERTIFICATEEKU_CLIENTAUTH(2),
+  UA_CERTIFICATEEKU_ANY(4),
+  UA_CERTIFICATEEKU_OTHER(8);
+
+  final int value;
+  const UA_CertificateEku(this.value);
+
+  static UA_CertificateEku fromValue(int value) => switch (value) {
+    0 => UA_CERTIFICATEEKU_NONE,
+    1 => UA_CERTIFICATEEKU_SERVERAUTH,
+    2 => UA_CERTIFICATEEKU_CLIENTAUTH,
+    4 => UA_CERTIFICATEEKU_ANY,
+    8 => UA_CERTIFICATEEKU_OTHER,
+    _ => throw ArgumentError('Unknown value for UA_CertificateEku: $value'),
+  };
+}
+
 enum UA_CertificateFormat {
   UA_CERTIFICATEFORMAT_DER(0),
   UA_CERTIFICATEFORMAT_PEM(1);
@@ -2929,6 +2949,12 @@ final class UA_ClientConfig extends ffi.Struct {
   external ffi.Pointer<UA_SecurityPolicy> securityPolicies;
 
   external UA_CertificateGroup certificateVerification;
+
+  @ffi.UnsignedInt()
+  external int certificateEkuRuleAsInt;
+
+  UA_RuleHandling get certificateEkuRule => UA_RuleHandling.fromValue(certificateEkuRuleAsInt);
+  set certificateEkuRule(UA_RuleHandling value) => certificateEkuRuleAsInt = value.value;
 
   @ffi.Size()
   external int authSecurityPoliciesSize;
@@ -56441,7 +56467,7 @@ final class UA_NumericRange extends ffi.Struct {
 /// with a single element (min==max).
 final class UA_NumericRangeDimension extends ffi.Opaque {}
 
-const String UA_OPEN62541_VERSION = 'v1.5.10';
+const String UA_OPEN62541_VERSION = 'v1.5.11';
 
 const String UA_OPEN62541_VER_COMMIT = 'unknown-commit';
 
@@ -56451,7 +56477,7 @@ const int UA_OPEN62541_VER_MAJOR = 1;
 
 const int UA_OPEN62541_VER_MINOR = 5;
 
-const int UA_OPEN62541_VER_PATCH = 10;
+const int UA_OPEN62541_VER_PATCH = 11;
 
 final class UA_ObjectAttributes extends ffi.Struct {
   @UA_UInt32()
@@ -58008,6 +58034,12 @@ final class UA_ServerConfig extends ffi.Struct {
 
   UA_RuleHandling get allowAllCertificateUris => UA_RuleHandling.fromValue(allowAllCertificateUrisAsInt);
   set allowAllCertificateUris(UA_RuleHandling value) => allowAllCertificateUrisAsInt = value.value;
+
+  @ffi.UnsignedInt()
+  external int certificateEkuRuleAsInt;
+
+  UA_RuleHandling get certificateEkuRule => UA_RuleHandling.fromValue(certificateEkuRuleAsInt);
+  set certificateEkuRule(UA_RuleHandling value) => certificateEkuRuleAsInt = value.value;
 
   external ffi.Pointer<UA_DataTypeArray> customDataTypes;
 

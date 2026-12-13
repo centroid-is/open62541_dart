@@ -3,7 +3,7 @@ description: >-
   Dart FFI bindings to the open62541 OPC UA stack. Provides client and server
   APIs for OPC UA over TCP, with subscriptions, custom types, and mbedTLS
   encryption with certificate verification on both sides.
-version: 1.5.10+2
+version: 1.5.11
 repository: https://github.com/centroid-is/open62541_dart
 homepage: https://github.com/centroid-is/open62541_dart
 issue_tracker: https://github.com/centroid-is/open62541_dart/issues
@@ -14,15 +14,14 @@ environment:
 dependencies:
   archive: ^4.2.0
   binarize: ^2.0.0
-  # The build hook is compatible with code_assets 1.x and 2.x. Both stay
-  # allowed so a consumer whose other dependencies pin either major resolves.
-  code_assets: ">=1.0.0 <3.0.0"
+  # native_toolchain_cmake 0.3.4 requires code_assets and hooks ^2.2.0.
+  code_assets: ^2.2.0
   crypto: ^3.0.0
   ffi: ^2.1.2
-  hooks: ">=1.0.0 <3.0.0"
+  hooks: ^2.2.0
   http: ^1.6.0
   logging: ^1.3.0
-  native_toolchain_cmake: ^0.3.2
+  native_toolchain_cmake: ^0.3.4
 platforms:
   linux:
   windows:

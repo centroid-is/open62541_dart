@@ -4,6 +4,60 @@ The version number tracks the bundled [open62541](https://github.com/open62541/o
 release, followed by a package revision suffix (`+1`, `+2`, ...) for Dart-side
 changes that ship the same native library version.
 
+## 1.5.11
+
+Bundles open62541 [v1.5.11](https://github.com/open62541/open62541/releases/tag/v1.5.11)
+(was v1.5.10), a maintenance and hardening release.
+
+- **mbedTLS 3.6.8** (was 3.6.7), a security release of the 3.6 LTS branch.
+  Fixes that reach the code open62541 uses for certificates and keys:
+  `mbedtls_x509_dn_gets()` without a null terminator for an empty subject or
+  issuer (CVE-2026-115489), URI SAN type confusion in certificate
+  verification (CVE-2026-90470), CRL parsing on allocation failure
+  (CVE-2026-90475), an unbounded PKCS#5/PKCS#12 iteration count when decrypting
+  a PKCS#8 private key (CVE-2026-50582), and Spectre-PHT side channels in
+  AES/GCM, the cipher module and ECDSA. The TLS fixes do not apply: open62541
+  does not use mbedTLS's TLS. mbedTLS 4.1, the new LTS branch, is not taken:
+  open62541 supports mbedTLS 4 only on its master branch (73acba00), not in
+  any 1.5 release. 3.6 is supported until 28 March 2027.
+
+- **Our source patches.** All eight still apply unchanged (`git apply
+  --check` and `patch --fuzz=0`): none of them is fixed upstream in 1.5.11,
+  so none is dropped. bounded send deadline, session-recreate race,
+  delete-by-clientHandle, dynamic port, async HistoryRead,
+  BadNoSubscription cleanup, AsyncManager in single-threaded builds,
+  clearing ArrayDimensions.
+- **Bindings** regenerated: `UA_ClientConfig` and `UA_ServerConfig` gain a
+  `certificateEkuRule` field (so the struct layout changed; a 1.5.10 library
+  must not be loaded with these bindings), plus the `UA_CertificateEku` enum.
+- **Build dependencies.** `native_toolchain_cmake` ^0.3.4 (was ^0.3.2):
+  finds the Android SDK and NDK through `ANDROID_SDK_ROOT`, `flutter config`
+  and `android/local.properties`, and reports what it looked for when it finds
+  none (was `Bad state: No element`); picks the Linux toolchain by target
+  architecture, so cross-compiling no longer uses the host `gcc`. It requires
+  `code_assets` and `hooks` ^2.2.0, so the 1.x versions of those two are no
+  longer accepted. The Dart SDK floor stays at 3.10.
+- Behaviour changes from upstream that a user can notice:
+  - **Certificate EKU check** (8a48f592, de379a60). A server now checks that a
+    client's ApplicationInstanceCertificate (and an X509 user token) permits
+    clientAuth, and a client checks that the server's permits serverAuth. The
+    rule is left at its default, which logs a warning and continues, so no
+    connection that worked before is refused.
+  - **Closed before the SecureChannel opens** (f3dfb9b1). When a server
+    accepts the TCP connection and closes it before the SecureChannel opens
+    (no free SecureChannel, a TCP proxy with no backend), the client used to
+    reconnect in a tight loop; now the connect fails with
+    `BadConnectionClosed`. `Client.keepConnected` keeps retrying on its own
+    schedule as for any other failed connect.
+  - **Method calls**: an array for a scalar input argument is refused
+    (58f8cee2), and trailing optional inputs may be left out (6369b449).
+  - **UserName login with only a login callback** is now announced on the
+    endpoints (01be04eb), and manually configured UserTokenPolicy ids without
+    a SecurityPolicy postfix are accepted (9887f466).
+  - The retransmission queue drops the oldest message on overflow, not the
+    newest (13ed2d7a). Event filter casts and parsing hardened; PubSub stack
+    usage bounded.
+
 ## 1.5.10+2
 
 - **Fix: writing a value of a vendor DataType** (Beckhoff TwinCAT `TIME`,

@@ -52,6 +52,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # flutter-action unpacks the Windows SDK zip with `unzip`, which the
+      # windows-latest image no longer ships (subosito/flutter-action#408).
+      - name: Install unzip
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
       # Needs Dart 3.14+ (stable since Flutter 3.50): `flutter test` starts
       # flutter_tester with --enable-dart-profiling, and the Dart VM's native
       # stack walker in Dart <= 3.13 could read a not-yet-committed stack page
