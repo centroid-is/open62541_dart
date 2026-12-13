@@ -7,7 +7,19 @@ changes that ship the same native library version.
 ## 1.5.11
 
 Bundles open62541 [v1.5.11](https://github.com/open62541/open62541/releases/tag/v1.5.11)
-(was v1.5.10), a maintenance and hardening release. mbedTLS stays at 3.6.7.
+(was v1.5.10), a maintenance and hardening release.
+
+- **mbedTLS 3.6.8** (was 3.6.7), a security release of the 3.6 LTS branch.
+  Fixes that reach the code open62541 uses for certificates and keys:
+  `mbedtls_x509_dn_gets()` without a null terminator for an empty subject or
+  issuer (CVE-2026-115489), URI SAN type confusion in certificate
+  verification (CVE-2026-90470), CRL parsing on allocation failure
+  (CVE-2026-90475), an unbounded PKCS#5/PKCS#12 iteration count when decrypting
+  a PKCS#8 private key (CVE-2026-50582), and Spectre-PHT side channels in
+  AES/GCM, the cipher module and ECDSA. The TLS fixes do not apply: open62541
+  does not use mbedTLS's TLS. mbedTLS 4.1, the new LTS branch, is not taken:
+  open62541 supports mbedTLS 4 only on its master branch (73acba00), not in
+  any 1.5 release. 3.6 is supported until 28 March 2027.
 
 - **Our source patches.** All eight still apply unchanged (`git apply
   --check` and `patch --fuzz=0`): none of them is fixed upstream in 1.5.11,

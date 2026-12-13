@@ -49,8 +49,8 @@ const Map<String, String> _open62541Sha256 = {
 };
 
 /// mbedTLS release version and the SHA-256 of its `.tar.bz2` release asset.
-const String _mbedtlsVersion = '3.6.7';
-const String _mbedtlsSha256 = 'a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6';
+const String _mbedtlsVersion = '3.6.8';
+const String _mbedtlsSha256 = 'bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b';
 
 /// Downloads [url] over HTTPS and verifies the payload against
 /// [expectedSha256], returning the raw bytes.
@@ -116,7 +116,7 @@ Future<Uri> _downloadMbedTLS(Uri baseDir) async {
   final archive = TarDecoder().decodeBytes(decompressed);
 
   await extractArchiveInto(archive, extractDir);
-  // Rename extracted folder (e.g. mbedtls-3.6.7) to 'src' for shorter paths
+  // Rename extracted folder (e.g. mbedtls-3.6.8) to 'src' for shorter paths
   final folder = extractDir.listSync().firstWhere((element) => element is Directory);
   await (folder as Directory).rename(srcDir.path);
   await writeIfChanged(versionStamp, _mbedtlsVersion);
