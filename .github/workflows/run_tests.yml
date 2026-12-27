@@ -34,7 +34,7 @@ jobs:
         with:
           # Pinned: an unpinned `stable` moved to 3.14 under us, and 3.14 no
           # longer copies native assets to .dart_tool/lib. Bump on purpose.
-          sdk: 3.14.0
+          sdk: 3.14.5
 
       - name: Install dependencies
         run: dart pub get
@@ -75,7 +75,7 @@ jobs:
         with:
           # Pinned: an unpinned `stable` moved to 3.14 under us, and 3.14 no
           # longer copies native assets to .dart_tool/lib. Bump on purpose.
-          sdk: 3.14.0
+          sdk: 3.14.5
 
       - name: Install dependencies
         run: dart pub get
@@ -95,7 +95,7 @@ jobs:
         with:
           # Pinned: an unpinned `stable` moved to 3.14 under us, and 3.14 no
           # longer copies native assets to .dart_tool/lib. Bump on purpose.
-          sdk: 3.14.0
+          sdk: 3.14.5
 
       - name: Install dependencies
         run: dart pub get

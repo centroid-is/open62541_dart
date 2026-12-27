@@ -12,7 +12,7 @@ environment:
   # Native build hooks (hook/build.dart) are stable only from Dart 3.10.
   sdk: ^3.10.0
 dependencies:
-  archive: ^4.2.0
+  archive: ^4.8.3
   binarize: ^2.0.0
   # native_toolchain_cmake 0.3.4 requires code_assets and hooks ^2.2.0.
   code_assets: ^2.2.0

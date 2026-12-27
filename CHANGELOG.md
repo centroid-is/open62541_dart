@@ -37,6 +37,13 @@ Bundles open62541 [v1.5.11](https://github.com/open62541/open62541/releases/tag/
   architecture, so cross-compiling no longer uses the host `gcc`. It requires
   `code_assets` and `hooks` ^2.2.0, so the 1.x versions of those two are no
   longer accepted. The Dart SDK floor stays at 3.10.
+  `archive` ^4.8.3 (was ^4.2.0) picks up the archive security fixes of
+  4.8.1–4.8.3 (GHSA-rmvx-pwjw-2c8j, GHSA-ggrp-vvvf-hpp2,
+  GHSA-25q2-7xv7-4447). The build hook was not exposed to them: it extracts
+  with its own checks rather than `extractArchiveToDisk`, and both downloads
+  are pinned by SHA-256.
+- **CI.** Dart pinned to 3.14.5; `actions/setup-java` 6.3.0,
+  `subosito/flutter-action` 2.24.0 and `dart-lang/setup-dart` 1.9.0.
 - Behaviour changes from upstream that a user can notice:
   - **Certificate EKU check** (8a48f592, de379a60). A server now checks that a
     client's ApplicationInstanceCertificate (and an X509 user token) permits
