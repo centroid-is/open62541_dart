@@ -63,17 +63,17 @@ flag.
 
 ```yaml
 dependencies:
-  open62541: ^1.5.10
+  open62541: ^1.5.11
 ```
 
 Then run `dart pub get` (allow extra time for the first native build).
 
 ## Versioning
 
-The package version mirrors the bundled open62541 release exactly: `1.5.10` wraps
-open62541 `v1.5.10`. Dart-side fixes that ship the **same** native library version
-use a build-metadata suffix — `1.5.10+1`, `1.5.10+2`, … — which pub.dev orders
-after `1.5.10`. So `open62541: ^1.5.10` accepts `1.5.10`, any binding-only `+N`
+The package version mirrors the bundled open62541 release exactly: `1.5.11` wraps
+open62541 `v1.5.11`. Dart-side fixes that ship the **same** native library version
+use a build-metadata suffix — `1.5.11+1`, `1.5.11+2`, … — which pub.dev orders
+after `1.5.11`. So `open62541: ^1.5.11` accepts `1.5.11`, any binding-only `+N`
 revision, and later `1.x` upstream releases.
 
 ## Usage

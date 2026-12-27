@@ -1,6 +1,6 @@
 /* THIS IS A SINGLE-FILE DISTRIBUTION CONCATENATED FROM THE OPEN62541 SOURCES
  * visit http://open62541.org/ for information about this software
- * Git-Revision: v1.5.10
+ * Git-Revision: v1.5.11
  */
 
 /*
@@ -30,10 +30,10 @@
  * ----------------- */
 #define UA_OPEN62541_VER_MAJOR 1
 #define UA_OPEN62541_VER_MINOR 5
-#define UA_OPEN62541_VER_PATCH 10
+#define UA_OPEN62541_VER_PATCH 11
 #define UA_OPEN62541_VER_LABEL "" /* Release candidate label, etc. */
 #define UA_OPEN62541_VER_COMMIT "unknown-commit"
-#define UA_OPEN62541_VERSION "v1.5.10"
+#define UA_OPEN62541_VERSION "v1.5.11"
 
 /**
  * Architecture
@@ -278,7 +278,9 @@
 #  ifdef __cplusplus
 #    include <atomic>
 #    define _Atomic(T) std::atomic<T>
-#    define atomic_uintptr_t std::atomic_uintptr_t
+/* A using-declaration instead of a macro. A macro would also rename
+ * atomic_uintptr_t in other namespaces, e.g. boost::atomic_uintptr_t. */
+using std::atomic_uintptr_t;
 #  else
 #    include <stdatomic.h>
 #  endif
@@ -41134,6 +41136,22 @@ UA_EXPORT UA_StatusCode
 UA_CertificateUtils_getKeySize(UA_ByteString *certificate,
                                size_t *keySize);
 
+/* Extended key usages are a set. A value of UA_CERTIFICATEEKU_NONE means that
+ * the certificate does not contain an Extended Key Usage extension. The
+ * UA_CERTIFICATEEKU_OTHER flag is set if the extension contains at least one
+ * purpose that is not represented by the other flags. */
+typedef enum {
+    UA_CERTIFICATEEKU_NONE       = 0,
+    UA_CERTIFICATEEKU_SERVERAUTH = 1 << 0,
+    UA_CERTIFICATEEKU_CLIENTAUTH = 1 << 1,
+    UA_CERTIFICATEEKU_ANY        = 1 << 2,
+    UA_CERTIFICATEEKU_OTHER      = 1 << 3
+} UA_CertificateEku;
+
+UA_EXPORT UA_StatusCode
+UA_CertificateUtils_getExtendedKeyUsage(const UA_ByteString *certificate,
+                                        UA_CertificateEku *extendedKeyUsage);
+
 /* Compares the public keys from two byte strings, which can represent either
  * certificates or Certificate Signing Requests (CSR). This function extracts
  * the public keys from the provided byte strings and compares them to determine
@@ -43580,6 +43598,13 @@ struct UA_ClientConfig {
 
     /* Certificate Verification Plugin */
     UA_CertificateGroup certificateVerification;
+
+    /* Verify that the server ApplicationInstanceCertificate permits serverAuth.
+     * For RSA SecurityPolicies the EKU extension is mandatory. For ECC
+     * SecurityPolicies it is optional, but must permit serverAuth when present.
+     * ABORT rejects invalid usage, DEFAULT and WARN log and continue, and ACCEPT
+     * continues silently. */
+    UA_RuleHandling certificateEkuRule;
 
     /* SecurityPolicies for authentication with an x509 certificate. The
      * UserIdentityToken contains only the certificate. The certificate gets
@@ -48328,6 +48353,13 @@ struct UA_ServerConfig {
 
     UA_RuleHandling allowAllCertificateUris;
 
+    /* Verify that client ApplicationInstanceCertificates and X509IdentityTokens
+     * permit clientAuth. For RSA application certificates the EKU extension is
+     * mandatory. For ECC application certificates and user certificates it is
+     * optional, but must permit clientAuth when present. ABORT rejects invalid
+     * usage, DEFAULT and WARN log and continue, and ACCEPT continues silently. */
+    UA_RuleHandling certificateEkuRule;
+
     /* Custom Data Types
      * ~~~~~~~~~~~~~~~~~
      * The following is a linked list of arrays with custom data types. All data
@@ -49327,7 +49359,10 @@ typedef struct {
 
 /**
  * MethodNode
- * ---------- */
+ * ----------
+ * The callback receives the inputs supplied in the Call request. When a Method
+ * declares optional inputs, check inputSize before accessing them and apply
+ * the Method's defaults for omitted trailing inputs. */
 
 typedef struct {
     UA_NodeHead head;

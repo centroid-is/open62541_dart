@@ -57,8 +57,10 @@ void main() {
   test("Verify sizes", () {
     // UA_ClientConfig is unchanged by enabling PubSub (the PubSub subscriber
     // hangs off UA_Server, not UA_Client). open62541 v1.5.9 appended the
-    // internal `securityPolicyHistory` pointer (888 -> 896 on 64-bit).
-    expect(sizeOf<raw.UA_ClientConfig>(), 896);
+    // internal `securityPolicyHistory` pointer (888 -> 896 on 64-bit), and
+    // v1.5.11 the `certificateEkuRule` enum after `certificateVerification`
+    // (896 -> 904).
+    expect(sizeOf<raw.UA_ClientConfig>(), 904);
     expect(sizeOf<raw.UA_DataType>(), 96);
     // Hand-added binding (tool/ffigen.dart lists it for the next
     // regeneration): four pointers and a size_t.
@@ -83,6 +85,8 @@ void main() {
     // UA_PubSubConfiguration). Pin the layout of the config structs the Dart
     // wrappers fill so a bindings/native drift fails loudly here rather than
     // as memory corruption.
+    // v1.5.11 added the `certificateEkuRule` enum after
+    // `allowAllCertificateUris`; it fills padding, so the size is unchanged.
     expect(sizeOf<raw.UA_ServerConfig>(), 1184);
     expect(sizeOf<raw.UA_PubSubConnectionConfig>(), 192);
     expect(sizeOf<raw.UA_WriterGroupConfig>(), 224);

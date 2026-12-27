@@ -45,11 +45,12 @@ const Map<String, String> _open62541Sha256 = {
   'v1.5.8': 'aae5d1e6c73f8fd5a72e36e6d21afb27bf5eacbe3f20e3581dbde80d3024cadc',
   'v1.5.9': 'e67790c33feeee660a3831fb2546a3dea070d93003c7901523cf8ed3963ef840',
   'v1.5.10': 'eaa1a6ab450aee2cfc3dba5d107abc91d9c471f19929f7d975825d3d632c4d39',
+  'v1.5.11': '2b24f5816307ab5b074c4a14d790636fa9cbdb6f04ab065475f21f02de041d67',
 };
 
 /// mbedTLS release version and the SHA-256 of its `.tar.bz2` release asset.
-const String _mbedtlsVersion = '3.6.7';
-const String _mbedtlsSha256 = 'a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6';
+const String _mbedtlsVersion = '3.6.8';
+const String _mbedtlsSha256 = 'bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b';
 
 /// Downloads [url] over HTTPS and verifies the payload against
 /// [expectedSha256], returning the raw bytes.
@@ -115,7 +116,7 @@ Future<Uri> _downloadMbedTLS(Uri baseDir) async {
   final archive = TarDecoder().decodeBytes(decompressed);
 
   await extractArchiveInto(archive, extractDir);
-  // Rename extracted folder (e.g. mbedtls-3.6.7) to 'src' for shorter paths
+  // Rename extracted folder (e.g. mbedtls-3.6.8) to 'src' for shorter paths
   final folder = extractDir.listSync().firstWhere((element) => element is Directory);
   await (folder as Directory).rename(srcDir.path);
   await writeIfChanged(versionStamp, _mbedtlsVersion);
@@ -526,7 +527,7 @@ Future<void> _patchClearArrayDimensions(Uri sourceDir) async {
 
 /// Lets a HistoryRead complete asynchronously, like Read, Write and Call.
 ///
-/// open62541 1.5.10 calls the `UA_HistoryDatabase` read callback once and
+/// open62541 (still in 1.5.11) calls the `UA_HistoryDatabase` read callback once and
 /// sends the response when it returns, so a backend whose data comes from an
 /// asynchronous store (a database queried from Dart) cannot answer it. The
 /// patch adds the async operation type `UA_ASYNCOPERATIONTYPE_HISTORYREAD_REQUEST`
@@ -1037,7 +1038,7 @@ Future<ProcessResult?> _tryRun(String executable, List<String> arguments, String
 }
 
 Future<void> main(List<String> args) async {
-  final version = "v1.5.10";
+  final version = "v1.5.11";
   await build(args, (input, output) async {
     // A web build asks for no code assets, and there is nothing this hook could
     // usefully produce for one: dart2js has no C library to link. Without this
@@ -1122,7 +1123,7 @@ Future<void> main(List<String> args) async {
     // Manually add assets. Switch on OS.name (a String with primitive
     // equality) rather than on the OS constants directly: code_assets 2.x
     // overrides OS.== / OS.hashCode, which makes the OS values illegal as
-    // constant switch patterns. Keying on the name works on both 1.x and 2.x.
+    // constant switch patterns.
     final libPath = switch (input.config.code.targetOS.name) {
       'linux' || 'android' => "install/lib/libopen62541.so",
       'macos' || 'ios' => "install/lib/libopen62541.dylib",
